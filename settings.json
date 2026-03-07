@@ -1,0 +1,7 @@
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "files.associations": { "*.vert": "glsl", "*.frag": "glsl", "*.glsl": "glsl" },
+  "rust-analyzer.cargo.target": "wasm32-unknown-unknown",
+  "glsl-linter.glslangValidatorPath": "glslangValidator"
+}
