@@ -28,7 +28,7 @@ jobs:
           cat src/v3-source/part-*.b64 | tr -d '\r\n' | base64 -d > src/main.c.gz
           gzip -t src/main.c.gz
           gzip -dc src/main.c.gz > src/main.c
-          # Repair two C escape sequences and cache FreeType metrics once per font size.
+          # Repair two C escape sequences and cache FreeType metrics once per font size.\n          s = s.replace("ORBIS_SYSMODULE_FREETYPE_OL", "((enum OrbisSysModule)0x009A)")
           python3 - <<'PY'
           from pathlib import Path
           p = Path("src/main.c")
