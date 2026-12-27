@@ -21,11 +21,17 @@ jobs:
       - name: Restore compressed C source
         working-directory: NOVA-PS5-Experience
         run: gzip -dc src/main.c.gz > src/main.c
-      - name: Build PS4 PKG with OpenOrbis
-        working-directory: NOVA-PS5-Experience
+      - name: Inspect OpenOrbis toolchain image
         run: |
           docker pull openorbisofficial/toolchain:latest
-          docker run --rm -w /workspace -v "$PWD:/workspace" openorbisofficial/toolchain:latest make pkg
+          docker run --rm --entrypoint /bin/sh openorbisofficial/toolchain:latest -lc '
+            echo "OO_PS4_TOOLCHAIN=$OO_PS4_TOOLCHAIN"
+            echo "PATH=$PATH"
+            find / -type f \( -name create-fself -o -name create-gp4 -o -name PkgTool.Core \) 2>/dev/null | head -60
+          '
+      - name: Build PS4 PKG with OpenOrbis
+        working-directory: NOVA-PS5-Experience
+        run: docker run --rm -w /workspace -v "$PWD:/workspace" openorbisofficial/toolchain:latest make pkg
       - name: Verify generated package
         run: test -s NOVA-PS5-Experience/IV0000-NOVA00001_00-NOVAPS5EXP000001.pkg
       - name: Upload PKG artifact
