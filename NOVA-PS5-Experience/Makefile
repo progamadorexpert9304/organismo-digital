@@ -6,7 +6,6 @@ CONTENT_ID := IV0000-NOVA00001_00-NOVAPS5EXP000001
 LIBS := -lc -lkernel -lSceUserService -lSceVideoOut -lScePad -lSceSystemService
 TOOLCHAIN := $(OO_PS4_TOOLCHAIN)
 INTDIR := build
-RUNTIME_SAMPLE_DIR := $(TOOLCHAIN)/samples/piglet
 CFILES := $(wildcard src/*.c)
 OBJS := $(patsubst src/%.c,$(INTDIR)/%.o,$(CFILES))
 CFLAGS := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -c -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include -Isrc -O2 -Wall -Wextra -MMD -MP
@@ -38,9 +37,9 @@ check-toolchain:
 	@test -x "$(HELPER_BINDIR)/create-fself" || (echo "ERROR: create-fself not found."; exit 1)
 	@test -x "$(HELPER_BINDIR)/create-gp4" || (echo "ERROR: create-gp4 not found."; exit 1)
 	@test -x "$(SDK_BINDIR)/PkgTool.Core" || (echo "ERROR: PkgTool.Core not found."; exit 1)
-	@test -f "$(RUNTIME_SAMPLE_DIR)/sce_sys/about/right.sprx" || (echo "ERROR: SDK right.sprx missing."; exit 1)
-	@test -f "$(RUNTIME_SAMPLE_DIR)/sce_module/libc.prx" || (echo "ERROR: SDK libc.prx missing."; exit 1)
-	@test -f "$(RUNTIME_SAMPLE_DIR)/sce_module/libSceFios2.prx" || (echo "ERROR: SDK libSceFios2.prx missing."; exit 1)
+	@test -f sce_sys/about/right.sprx || (echo "ERROR: sce_sys/about/right.sprx missing."; exit 1)
+	@test -f sce_module/libc.prx || (echo "ERROR: sce_module/libc.prx missing."; exit 1)
+	@test -f sce_module/libSceFios2.prx || (echo "ERROR: sce_module/libSceFios2.prx missing."; exit 1)
 	@file package-assets/icon0.png | grep -q 'RGB' || (echo "ERROR: icon0.png must be 24-bit RGB PNG."; exit 1)
 
 $(INTDIR):
@@ -71,18 +70,6 @@ sce_sys/icon0.png: package-assets/icon0.png
 	mkdir -p sce_sys
 	cp $< $@
 
-sce_sys/about/right.sprx: 
-	mkdir -p sce_sys/about
-	cp $(RUNTIME_SAMPLE_DIR)/sce_sys/about/right.sprx $@
-
-sce_module/libc.prx:
-	mkdir -p sce_module
-	cp $(RUNTIME_SAMPLE_DIR)/sce_module/libc.prx $@
-
-sce_module/libSceFios2.prx:
-	mkdir -p sce_module
-	cp $(RUNTIME_SAMPLE_DIR)/sce_module/libSceFios2.prx $@
-
 pkg.gp4: eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png sce_module/libc.prx sce_module/libSceFios2.prx
 	$(HELPER_BINDIR)/create-gp4 -out $@ --content-id=$(CONTENT_ID) --files "$^"
 
@@ -91,4 +78,4 @@ $(CONTENT_ID).pkg: pkg.gp4
 	$(SDK_BINDIR)/PkgTool.Core pkg_validate --verbose $@
 
 clean:
-	rm -rf $(INTDIR) eboot.bin pkg.gp4 sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx $(CONTENT_ID).pkg sce_sys/about sce_module
+	rm -rf $(INTDIR) eboot.bin pkg.gp4 sce_sys/param.sfo sce_sys/icon0.png $(CONTENT_ID).pkg

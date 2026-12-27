@@ -50,6 +50,20 @@ jobs:
           file package-assets/icon0.png
           file package-assets/icon0.png | grep -q 'RGB'
 
+      - name: Fetch official OpenOrbis runtime assets
+        working-directory: NOVA-PS5-Experience
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p sce_sys/about sce_module
+          BASE="https://raw.githubusercontent.com/OpenOrbis/OpenOrbis-PS4-Toolchain/master/samples/piglet"
+          curl -fL --retry 3 "$BASE/sce_sys/about/right.sprx" -o sce_sys/about/right.sprx
+          curl -fL --retry 3 "$BASE/sce_module/libc.prx" -o sce_module/libc.prx
+          curl -fL --retry 3 "$BASE/sce_module/libSceFios2.prx" -o sce_module/libSceFios2.prx
+          test "$(git hash-object sce_sys/about/right.sprx)" = "aed25c03faae7aba45a2871b6fe443fa6a70f5d7"
+          test "$(git hash-object sce_module/libc.prx)" = "e49b25d011281d52131a34d5a18106dd49605919"
+          test "$(git hash-object sce_module/libSceFios2.prx)" = "1f83bdc8f1fd0ddf6a56f0d5faa1d914e35095fa"
+
       - name: Set up Go for OpenOrbis helper
         uses: actions/setup-go@v5
         with:
