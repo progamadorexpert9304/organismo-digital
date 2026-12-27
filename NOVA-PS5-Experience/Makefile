@@ -22,7 +22,8 @@ else ifeq ($(UNAME_S),Darwin)
 else
   $(error Unsupported host OS: $(UNAME_S). Use the official OpenOrbis Docker image.)
 endif
-BINDIR := $(TOOLCHAIN)/bin/$(CDIR)
+SDK_BINDIR := $(TOOLCHAIN)/bin/$(CDIR)
+HELPER_BINDIR ?= $(SDK_BINDIR)
 .PHONY: all pkg clean check-toolchain
 .DELETE_ON_ERROR:
 .DEFAULT_GOAL := all
@@ -31,35 +32,35 @@ all: check-toolchain $(CONTENT_ID).pkg
 pkg: all
 check-toolchain:
 	@test -n "$(TOOLCHAIN)" || (echo "ERROR: OO_PS4_TOOLCHAIN is not set."; exit 1)
-	@test -x "$(BINDIR)/create-fself" || (echo "ERROR: create-fself not found."; exit 1)
-	@test -x "$(BINDIR)/create-gp4" || (echo "ERROR: create-gp4 not found."; exit 1)
-	@test -x "$(BINDIR)/PkgTool.Core" || (echo "ERROR: PkgTool.Core not found."; exit 1)
+	@test -x "$(HELPER_BINDIR)/create-fself" || (echo "ERROR: create-fself not found."; exit 1)
+	@test -x "$(HELPER_BINDIR)/create-gp4" || (echo "ERROR: create-gp4 not found."; exit 1)
+	@test -x "$(SDK_BINDIR)/PkgTool.Core" || (echo "ERROR: PkgTool.Core not found."; exit 1)
 $(INTDIR):
 	mkdir -p $@
 $(INTDIR)/%.o: src/%.c Makefile | $(INTDIR)
 	$(CC) $(CFLAGS) -o $@ $<
 eboot.bin: $(OBJS)
 	$(LD) $(INTDIR)/*.o -o $(INTDIR)/nova.elf $(LDFLAGS)
-	$(BINDIR)/create-fself -in=$(INTDIR)/nova.elf -out=$(INTDIR)/nova.oelf --eboot "$@" --paid 0x3800000000000011
+	$(HELPER_BINDIR)/create-fself -in=$(INTDIR)/nova.elf -out=$(INTDIR)/nova.oelf --eboot "$@" --paid 0x3800000000000011
 sce_sys/param.sfo: Makefile
 	mkdir -p sce_sys
-	$(BINDIR)/PkgTool.Core sfo_new $@
-	$(BINDIR)/PkgTool.Core sfo_setentry $@ APP_TYPE --type Integer --maxsize 4 --value 1
-	$(BINDIR)/PkgTool.Core sfo_setentry $@ APP_VER --type Utf8 --maxsize 8 --value '$(VERSION)'
-	$(BINDIR)/PkgTool.Core sfo_setentry $@ ATTRIBUTE --type Integer --maxsize 4 --value 0
-	$(BINDIR)/PkgTool.Core sfo_setentry $@ CATEGORY --type Utf8 --maxsize 4 --value 'gd'
-	$(BINDIR)/PkgTool.Core sfo_setentry $@ CONTENT_ID --type Utf8 --maxsize 48 --value '$(CONTENT_ID)'
-	$(BINDIR)/PkgTool.Core sfo_setentry $@ DOWNLOAD_DATA_SIZE --type Integer --maxsize 4 --value 0
-	$(BINDIR)/PkgTool.Core sfo_setentry $@ SYSTEM_VER --type Integer --maxsize 4 --value 0
-	$(BINDIR)/PkgTool.Core sfo_setentry $@ TITLE --type Utf8 --maxsize 128 --value '$(TITLE)'
-	$(BINDIR)/PkgTool.Core sfo_setentry $@ TITLE_ID --type Utf8 --maxsize 12 --value '$(TITLE_ID)'
-	$(BINDIR)/PkgTool.Core sfo_setentry $@ VERSION --type Utf8 --maxsize 8 --value '$(VERSION)'
+	$(SDK_BINDIR)/PkgTool.Core sfo_new $@
+	$(SDK_BINDIR)/PkgTool.Core sfo_setentry $@ APP_TYPE --type Integer --maxsize 4 --value 1
+	$(SDK_BINDIR)/PkgTool.Core sfo_setentry $@ APP_VER --type Utf8 --maxsize 8 --value '$(VERSION)'
+	$(SDK_BINDIR)/PkgTool.Core sfo_setentry $@ ATTRIBUTE --type Integer --maxsize 4 --value 0
+	$(SDK_BINDIR)/PkgTool.Core sfo_setentry $@ CATEGORY --type Utf8 --maxsize 4 --value 'gd'
+	$(SDK_BINDIR)/PkgTool.Core sfo_setentry $@ CONTENT_ID --type Utf8 --maxsize 48 --value '$(CONTENT_ID)'
+	$(SDK_BINDIR)/PkgTool.Core sfo_setentry $@ DOWNLOAD_DATA_SIZE --type Integer --maxsize 4 --value 0
+	$(SDK_BINDIR)/PkgTool.Core sfo_setentry $@ SYSTEM_VER --type Integer --maxsize 4 --value 0
+	$(SDK_BINDIR)/PkgTool.Core sfo_setentry $@ TITLE --type Utf8 --maxsize 128 --value '$(TITLE)'
+	$(SDK_BINDIR)/PkgTool.Core sfo_setentry $@ TITLE_ID --type Utf8 --maxsize 12 --value '$(TITLE_ID)'
+	$(SDK_BINDIR)/PkgTool.Core sfo_setentry $@ VERSION --type Utf8 --maxsize 8 --value '$(VERSION)'
 sce_sys/icon0.png: package-assets/icon0.png
 	mkdir -p sce_sys
 	cp $< $@
 pkg.gp4: eboot.bin sce_sys/param.sfo sce_sys/icon0.png
-	$(BINDIR)/create-gp4 -out $@ --content-id=$(CONTENT_ID) --files "$^"
+	$(HELPER_BINDIR)/create-gp4 -out $@ --content-id=$(CONTENT_ID) --files "$^"
 $(CONTENT_ID).pkg: pkg.gp4
-	$(BINDIR)/PkgTool.Core pkg_build $< .
+	$(SDK_BINDIR)/PkgTool.Core pkg_build $< .
 clean:
 	rm -rf $(INTDIR) eboot.bin pkg.gp4 sce_sys/param.sfo sce_sys/icon0.png $(CONTENT_ID).pkg
