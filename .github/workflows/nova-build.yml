@@ -1,0 +1,37 @@
+name: Build NOVA PS4 PKG
+
+on:
+  push:
+    branches: [nova-ps5-experience]
+    paths:
+      - 'NOVA-PS5-Experience/**'
+      - '.github/workflows/nova-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Restore compressed C source
+        working-directory: NOVA-PS5-Experience
+        run: gzip -dc src/main.c.gz > src/main.c
+      - name: Build PS4 PKG with OpenOrbis
+        working-directory: NOVA-PS5-Experience
+        run: |
+          docker pull openorbisofficial/toolchain:latest
+          docker run --rm -w /workspace -v "$PWD:/workspace" openorbisofficial/toolchain:latest make pkg
+      - name: Verify generated package
+        run: test -s NOVA-PS5-Experience/IV0000-NOVA00001_00-NOVAPS5EXP000001.pkg
+      - name: Upload PKG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-PS5-Experience-PKG
+          path: NOVA-PS5-Experience/*.pkg
+          if-no-files-found: error
+          retention-days: 14
