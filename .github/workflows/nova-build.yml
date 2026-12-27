@@ -25,28 +25,76 @@ jobs:
 
       - name: Generate valid 24-bit RGB icon0.png
         working-directory: NOVA-PS5-Experience
+        shell: python
         run: |
-          sudo apt-get update
-          sudo apt-get install -y python3-pil
-          /usr/bin/python3 - <<'PY'
-          from PIL import Image, ImageDraw
-          path = "package-assets/icon0.png"
-          image = Image.new("RGB", (512, 512), (5, 14, 32))
-          draw = ImageDraw.Draw(image)
-          draw.ellipse((72, 72, 440, 440), outline=(25, 76, 125), width=10)
-          draw.ellipse((112, 112, 400, 400), outline=(24, 103, 164), width=7)
-          draw.polygon([
-              (155, 162), (205, 162), (307, 299),
-              (307, 162), (357, 162), (357, 350),
-              (309, 350), (205, 220), (205, 350),
-              (155, 350)
-          ], fill=(67, 194, 247))
-          draw.ellipse((374, 84, 402, 112), fill=(255, 195, 80))
-          image.save(path, format="PNG", optimize=True)
-          check = Image.open(path)
-          assert check.mode == "RGB" and check.size == (512, 512), (check.mode, check.size)
-          print("Generated icon0:", check.mode, check.size)
-          PY
+          import binascii, math, struct, zlib
+
+          width = height = 512
+          bg = (5, 14, 32)
+          cyan = (67, 194, 247)
+          ring1 = (25, 76, 125)
+          ring2 = (24, 103, 164)
+          gold = (255, 195, 80)
+          pixels = bytearray(bg * (width * height))
+
+          def put(x, y, color):
+              if 0 <= x < width and 0 <= y < height:
+                  i = (y * width + x) * 3
+                  pixels[i:i+3] = bytes(color)
+
+          # Circular outlines; no alpha channel, indexed palette, or transparency.
+          cx = cy = 256
+          for y in range(60, 452):
+              for x in range(60, 452):
+                  d = (x-cx)*(x-cx) + (y-cy)*(y-cy)
+                  if 181*181 <= d <= 186*186:
+                      put(x, y, ring1)
+                  elif 143*143 <= d <= 149*149:
+                      put(x, y, ring2)
+
+          # Bold geometric NOVA "N".
+          poly = [(155,162),(205,162),(307,299),(307,162),(357,162),
+                  (357,350),(309,350),(205,220),(205,350),(155,350)]
+          for y in range(162, 351):
+              for x in range(155, 358):
+                  inside = False
+                  j = len(poly) - 1
+                  for i in range(len(poly)):
+                      xi, yi = poly[i]
+                      xj, yj = poly[j]
+                      if ((yi > y) != (yj > y)) and (x < (xj-xi)*(y-yi)/(yj-yi) + xi):
+                          inside = not inside
+                      j = i
+                  if inside:
+                      put(x, y, cyan)
+
+          # Small gold status dot.
+          for y in range(84, 113):
+              for x in range(374, 403):
+                  if (x-388)**2 + (y-98)**2 <= 14**2:
+                      put(x, y, gold)
+
+          def chunk(kind, data):
+              return (struct.pack(">I", len(data)) + kind + data +
+                      struct.pack(">I", binascii.crc32(kind + data) & 0xffffffff))
+
+          raw = bytearray()
+          stride = width * 3
+          for y in range(height):
+              raw.append(0)  # PNG filter: None
+              raw.extend(pixels[y*stride:(y+1)*stride])
+
+          png = (b"\x89PNG\r\n\x1a\n" +
+                 chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)) +
+                 chunk(b"IDAT", zlib.compress(bytes(raw), 9)) +
+                 chunk(b"IEND", b""))
+          with open("package-assets/icon0.png", "wb") as f:
+              f.write(png)
+          print(f"Wrote 24-bit RGB icon0.png: {len(png)} bytes")
+
+      - name: Verify icon0.png format
+        working-directory: NOVA-PS5-Experience
+        run: |
           file package-assets/icon0.png
           file package-assets/icon0.png | grep -q 'RGB'
 
