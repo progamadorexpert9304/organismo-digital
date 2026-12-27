@@ -1,9 +1,9 @@
 # NOVA - Home Console for PS4 (OpenOrbis)
-TITLE := NOVA - HOME CONSOLE
-VERSION := 2.00
+TITLE := NOVA - HOME CONSOLE 3.00
+VERSION := 3.00
 TITLE_ID := NOVA00001
 CONTENT_ID := IV0000-NOVA00001_00-NOVAPS5EXP000001
-LIBS := -lc -lkernel -lSceUserService -lSceVideoOut -lScePad -lSceSystemService
+LIBS := -lc -lkernel -lSceUserService -lSceVideoOut -lScePad -lSceSystemService -lSceSysmodule -lSceFreeType
 TOOLCHAIN := $(OO_PS4_TOOLCHAIN)
 INTDIR := build
 CFILES := $(wildcard src/*.c)
@@ -40,11 +40,14 @@ check-toolchain:
 	@test -f sce_sys/about/right.sprx || (echo "ERROR: sce_sys/about/right.sprx missing."; exit 1)
 	@test -f sce_module/libc.prx || (echo "ERROR: sce_module/libc.prx missing."; exit 1)
 	@test -f sce_module/libSceFios2.prx || (echo "ERROR: sce_module/libSceFios2.prx missing."; exit 1)
+	@test -s assets/fonts/InterVariable.ttf || (echo "ERROR: InterVariable.ttf missing."; exit 1)
+	@test -s assets/fonts/OFL.txt || (echo "ERROR: font license missing."; exit 1)
+	@test -s src/stb_image.h || (echo "ERROR: stb_image.h missing."; exit 1)
 
 $(INTDIR):
 	mkdir -p $@
 
-$(INTDIR)/%.o: src/%.c Makefile | $(INTDIR)
+$(INTDIR)/%.o: src/%.c Makefile src/stb_image.h | $(INTDIR)
 	$(CC) $(CFLAGS) -o $@ $<
 
 eboot.bin: $(OBJS)
@@ -69,7 +72,7 @@ sce_sys/icon0.png: package-assets/icon0.png
 	mkdir -p sce_sys
 	cp $< $@
 
-pkg.gp4: eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png sce_module/libc.prx sce_module/libSceFios2.prx
+pkg.gp4: eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png sce_module/libc.prx sce_module/libSceFios2.prx assets/fonts/InterVariable.ttf assets/fonts/OFL.txt
 	$(HELPER_BINDIR)/create-gp4 -out $@ --content-id=$(CONTENT_ID) --files "$^"
 
 $(CONTENT_ID).pkg: pkg.gp4

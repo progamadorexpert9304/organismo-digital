@@ -1,59 +1,67 @@
 # NOVA — Home Console para PS4
 
-O **NOVA 2.0** é uma central homebrew independente para PS4, criada com OpenOrbis. A proposta desta versão é uma interface de console com personalidade própria: cores quentes, composição editorial e navegação direta, sem imitar o visual futurista do PS5.
+O **NOVA 3.0** é uma central homebrew independente para PS4, criada com OpenOrbis. Esta edição amplia a biblioteca, usa a arte que já está instalada no console, melhora a tipografia com rasterização antialias e adiciona transições e movimento nos cartões.
 
-## O que funciona nesta versão
+## O que mudou nesta versão
 
-- **Início:** painel pessoal com os títulos encontrados e acesso rápido.
-- **Jogos:** biblioteca local, leitura de título e Title ID por `param.sfo`, pesquisa por nome/Title ID com L2, filtro de favoritos e detalhes.
-- **Inicialização de jogos:** solicita ao serviço do sistema PS4 que abra o título selecionado. A compatibilidade ainda depende do firmware, do título e do ambiente GoldHEN.
-- **Favoritos:** marcados com Quadrado e salvos no perfil local.
-- **Perfil local:** criação de nome de jogador e tela de entrada.
-- **PIN local:** a configuração inicial cria um PIN de quatro dígitos para bloquear a abertura do NOVA. É possível desativá-lo em Ajustes.
-- **Preferências:** três temas, animações ligadas/desligadas e nome do perfil.
-- **Ajuda offline:** mini assistente com respostas para dúvidas frequentes de uso e solução de problemas.
-- **Menu rápido:** revarredura da biblioteca, filtro de favoritos, animações e bloqueio da sessão.
+- **Biblioteca ampliada:** busca até 512 títulos em diretórios de jogos, apps de usuário, metadados de aplicativos, partições de sistema e pontos de montagem USB/EXT conhecidos.
+- **Leitura de PARAM.SFO:** identifica título, Title ID e categoria sem depender de uma lista fixa de prefixos como CUSA.
+- **Categorias:** filtro para todos, jogos e aplicativos. Componentes de sistema/serviços que não são apps normais são catalogados, mas não são enviados cegamente para a chamada de inicialização.
+- **Capas reais locais:** tenta carregar o `icon0.png` instalado em appmeta ou no diretório do aplicativo e cria uma miniatura em memória. Não baixa arte pela internet.
+- **Tipografia Inter:** fonte incorporada ao PKG e desenhada com FreeType em escala real, suavização e suporte a acentos latinos. A fonte bitmap antiga só é usada como fallback caso o módulo de fontes não esteja disponível.
+- **Animações:** transição lateral entre páginas, movimento sutil de fundo e elevação dos cartões selecionados. Podem ser desativadas em Ajustes.
+- **Diagnóstico da biblioteca:** em Ajustes, consulte quantas raízes abriram, quantas pastas foram vistas, quantos SFOs foram aceitos e se o limite da lista foi alcançado.
+- **Perfil local, PIN, favoritos e assistente offline** continuam disponíveis.
 
-## Sobre login e assistente
+## Bibliotecas e recursos empacotados
 
-O perfil e o PIN pertencem apenas ao NOVA e ficam salvos no armazenamento local do usuário em `/user/data/NOVA00001/profile.cfg`. Isso **não é uma conta PSN**, não autentica na PlayStation Network e não substitui a segurança do usuário do PS4. O PIN é uma trava de conveniência local, não um mecanismo criptográfico forte.
-
-O assistente é um guia offline com respostas preparadas para as dúvidas mais comuns. Ele não é uma IA conectada, não envia mensagens para a internet e não acessa dados pessoais. Um chat de IA ou login de nuvem real exigiria um serviço externo, autenticação segura, conectividade e manutenção de servidor.
+- OpenOrbis SDK, FreeType do sistema e fonte Inter Variable (SIL Open Font License).
+- `stb_image` para ler PNGs locais e gerar miniaturas.
+- Módulos runtime OpenOrbis necessários para o pacote.
 
 ## Controles
 
 - Direcional: navegar.
 - L1/R1: mudar de seção.
-- X: confirmar, abrir detalhes e iniciar o título selecionado.
+- X: confirmar, abrir detalhes e solicitar inicialização do título selecionado.
 - O: voltar/fechar.
 - Quadrado: marcar/desmarcar favorito.
 - Triângulo: abrir a biblioteca ou alternar o filtro de favoritos.
-- L2 na biblioteca: abrir a pesquisa por nome ou Title ID.
+- L2 na biblioteca: abrir pesquisa por nome/Title ID.
+- L3 na biblioteca: alternar todos, jogos e aplicativos.
 - Options: menu rápido.
-- Na pesquisa/perfil: use o teclado na tela; L1 apaga tudo na pesquisa, R1 conclui.
+- Na pesquisa/perfil: teclado na tela; L1 apaga texto e R1 conclui.
 
-## Limitações conhecidas
+## Sobre a descoberta de jogos e aplicativos
+
+O NOVA lê metadados em `/user/app`, `/system_ex/app`, `/user/appmeta`, `/system_ex/appmeta`, `/system_data/priv/appmeta` e pontos de montagem EXT/USB conhecidos. A lista é baseada no que o processo do homebrew consegue abrir no seu firmware. O GoldHEN, os mounts ativos e permissões do sistema influenciam o resultado; portanto, não é possível garantir visibilidade de toda pasta de sistema em qualquer instalação.
+
+Categorias como serviços em segundo plano e pseudo-apps podem aparecer como metadados, mas não são aplicativos interativos comuns e não são iniciados como jogos. A compatibilidade da chamada de inicialização continua variando entre títulos.
+
+## Perfil e assistente
+
+O perfil e o PIN são locais ao NOVA. Não são uma conta PSN. O assistente responde dúvidas comuns offline; não é IA conectada e não envia dados para um servidor. O PIN é uma trava de conveniência, não segurança criptográfica forte.
+
+## Limitações
 
 - O NOVA não substitui o shell original do PS4.
-- A biblioteca procura títulos em `/user/app`, `/mnt/ext0/user/app` e `/mnt/ext1/user/app`, além de caminhos conhecidos de metadados. A montagem de discos externos varia conforme o console.
-- Os cartões têm arte geométrica original; não baixam capas de jogos.
-- Não há login PSN, streaming, reprodução de mídia, captura de tela, instalação/desinstalação de jogos ou integração com serviços online.
-- A chamada de inicialização de jogos já existia no protótipo e precisa ser validada com diferentes títulos no PS4 real.
-- O PIN guarda um hash local simples e não deve ser tratado como proteção forte.
+- Capas só são exibidas quando há `icon0.png` legível na instalação.
+- Não instala, remove ou altera arquivos de jogos.
+- Não oferece login PSN, streaming, captura, reprodução de mídia ou chat com IA online.
 - Uma compilação aprovada não substitui os testes no PS4 Pro com firmware 13.02 e GoldHEN.
 
-## Compilar
+## Build
 
-O workflow **Build NOVA PS4 PKG** compila com a imagem oficial OpenOrbis, gera o pacote e executa `PkgTool.Core pkg_validate`. O arquivo produzido é:
-
-`IV0000-NOVA00001_00-NOVAPS5EXP000001.pkg`
-
-Para build local no Windows, instale Docker Desktop e execute no PowerShell dentro da pasta do projeto:
+Com Docker Desktop instalado, execute no PowerShell dentro da pasta do projeto:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-## Instalar
+O workflow **Build NOVA PS4 PKG** restaura a fonte, baixa a fonte Inter e o decodificador PNG em revisões fixadas, compila no toolchain OpenOrbis e executa `PkgTool.Core pkg_validate`.
+
+Arquivo gerado: `IV0000-NOVA00001_00-NOVAPS5EXP000001.pkg`.
+
+## Instalação
 
 Com GoldHEN carregado, use Debug Settings > Game > Package Installer. Não atualize o firmware para instalar o NOVA. Faça o primeiro teste sem alterar arquivos do sistema.

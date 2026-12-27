@@ -19,9 +19,41 @@ jobs:
       - name: Checkout NOVA
         uses: actions/checkout@v4
 
-      - name: Restore C source
+      - name: Restore NOVA 3.0 C source
         working-directory: NOVA-PS5-Experience
-        run: gzip -dc src/main.c.gz > src/main.c
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(find src/v3-source -maxdepth 1 -type f -name '*.b64' | wc -l)" -eq 9
+          cat src/v3-source/part-*.b64 | tr -d '\r\n' | base64 -d > src/main.c.gz
+          gzip -t src/main.c.gz
+          gzip -dc src/main.c.gz > src/main.c
+          # Repair two C escape sequences and cache FreeType metrics once per font size.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("src/main.c")
+          s = p.read_text(encoding="utf-8")
+          s = s.replace(r"'\\n'", r"'\n'")
+          s = s.replace(r"'\\t'", r"'\t'")
+          if "static int nova_freetype_loaded = 0;\n#define NOVA_GLYPH_LIMIT" in s:
+              s = s.replace(
+                  "static int nova_freetype_loaded = 0;\n#define NOVA_GLYPH_LIMIT",
+                  "static int nova_freetype_loaded = 0;\nstatic int nova_font_ascender[4] = {14, 20, 27, 38};\n#define NOVA_GLYPH_LIMIT",
+                  1)
+          old = "if (FT_Set_Pixel_Sizes(nova_ft_face, 0, (FT_UInt)sizes[size_index]) != 0) continue;\n        for (uint32_t cp = 32;"
+          new = "if (FT_Set_Pixel_Sizes(nova_ft_face, 0, (FT_UInt)sizes[size_index]) != 0) continue;\n        nova_font_ascender[size_index] = (int)(nova_ft_face->size->metrics.ascender >> 6);\n        for (uint32_t cp = 32;"
+          s = s.replace(old, new, 1)
+          s = s.replace(
+              "        FT_Set_Pixel_Sizes(nova_ft_face, 0, (FT_UInt)font_px);\n        int pen_x = x;\n        int baseline = y + (int)(nova_ft_face->size->metrics.ascender >> 6);",
+              "        int pen_x = x;\n        int baseline = y + nova_font_ascender[cache_index];",
+              1)
+          if r"'\\n'" in s or r"'\\t'" in s:
+              raise SystemExit("Uncorrected C newline/tab escape found in source")
+          if "nova_font_ascender[cache_index]" not in s:
+              raise SystemExit("FreeType metric optimization patch did not apply")
+          p.write_text(s, encoding="utf-8")
+          PY
+          grep -n "if (\*cursor == '\\\\n')" src/main.c && exit 1 || true
 
       - name: Generate valid 24-bit RGB icon0.png
         working-directory: NOVA-PS5-Experience
@@ -72,7 +104,7 @@ jobs:
           for y in range(height):
               raw.append(0)
               raw.extend(pixels[y*stride:(y+1)*stride])
-          png = (b"\x89PNG\r\n\x1a\n" +
+          png = (b"\\x89PNG\\r\\n\\x1a\\n" +
                  chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)) +
                  chunk(b"IDAT", zlib.compress(bytes(raw), 9)) +
                  chunk(b"IEND", b""))
@@ -86,6 +118,20 @@ jobs:
         run: |
           file package-assets/icon0.png
           file package-assets/icon0.png | grep -q 'RGB'
+
+      - name: Fetch Inter font and PNG decoder
+        working-directory: NOVA-PS5-Experience
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets/fonts
+          curl -fL --retry 3 https://raw.githubusercontent.com/rsms/inter/353b61b9f4430d5f420d56605a6e7993e0941470/docs/font-files/InterVariable.ttf -o assets/fonts/InterVariable.ttf
+          curl -fL --retry 3 https://raw.githubusercontent.com/rsms/inter/353b61b9f4430d5f420d56605a6e7993e0941470/LICENSE.txt -o assets/fonts/OFL.txt
+          curl -fL --retry 3 https://raw.githubusercontent.com/nothings/stb/21866938dc8288aec83f31bb02e655a0d3847cd7/stb_image.h -o src/stb_image.h
+          test -s assets/fonts/InterVariable.ttf
+          test -s assets/fonts/OFL.txt
+          test -s src/stb_image.h
+          file assets/fonts/InterVariable.ttf
 
       - name: Fetch official OpenOrbis runtime assets
         working-directory: NOVA-PS5-Experience

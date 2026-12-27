@@ -1,18 +1,19 @@
-The 8x8 bitmap glyphs in src/main.c were rasterized from DejaVu Sans Mono.
-No font file is bundled in this project.
+NOVA 3.0 third-party assets
+===========================
 
-DejaVu Fonts / Bitstream Vera license:
-Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved.
-Bitstream Vera is a trademark of Bitstream, Inc.
-DejaVu changes are in the public domain.
+Font: Inter Variable
+Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Licensed under the SIL Open Font License, Version 1.1. The complete license is
+bundled in assets/fonts/OFL.txt and the font is packaged at
+assets/fonts/InterVariable.ttf. Inter is embedded in this software and is not
+sold separately.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this Font Software and associated documentation files (the "Font Software"),
-to reproduce and distribute the Font Software, including without limitation
-the rights to use, copy, merge, publish, distribute, and/or sell copies of the
-Font Software, and to permit persons to whom the Font Software is furnished
-to do so, subject to the following conditions:
-The above copyright and trademark notices and this permission notice shall be
-included in all copies of one or more of the Font Software typefaces.
-The Font Software may not be sold by itself.
-THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+PNG decoder: stb_image
+Copyright (c) 2017-2026 Sean Barrett and contributors.
+The stb_image single-header library is public domain (or MIT-licensed where
+public-domain dedication is not recognized). It is fetched at a pinned upstream
+revision during builds and compiled into the NOVA executable. Its upstream
+license notice is retained at the top of src/stb_image.h.
+
+OpenOrbis SDK runtime modules are fetched from the official OpenOrbis
+PS4 Toolchain sample and SHA-1 checked by the build workflow.
