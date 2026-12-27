@@ -1,6 +1,6 @@
-# NOVA - PS5 Experience Launcher for PS4 (OpenOrbis)
-TITLE := NOVA - PS5 EXPERIENCE
-VERSION := 1.10
+# NOVA - Home Console for PS4 (OpenOrbis)
+TITLE := NOVA - HOME CONSOLE
+VERSION := 2.00
 TITLE_ID := NOVA00001
 CONTENT_ID := IV0000-NOVA00001_00-NOVAPS5EXP000001
 LIBS := -lc -lkernel -lSceUserService -lSceVideoOut -lScePad -lSceSystemService
