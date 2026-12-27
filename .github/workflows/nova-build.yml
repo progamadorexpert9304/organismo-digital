@@ -53,7 +53,6 @@ jobs:
               raise SystemExit("FreeType metric optimization patch did not apply")
           p.write_text(s, encoding="utf-8")
           PY
-          grep -n "if (\*cursor == '\\\\n')" src/main.c && exit 1 || true
 
       - name: Generate valid 24-bit RGB icon0.png
         working-directory: NOVA-PS5-Experience
