@@ -65,3 +65,6 @@ Arquivo gerado: `IV0000-NOVA00001_00-NOVAPS5EXP000001.pkg`.
 ## Instalação
 
 Com GoldHEN carregado, use Debug Settings > Game > Package Installer. Não atualize o firmware para instalar o NOVA. Faça o primeiro teste sem alterar arquivos do sistema.
+
+
+Build source: the C implementation is kept in `src/v3-source/` and restored by the build workflow before compilation.
