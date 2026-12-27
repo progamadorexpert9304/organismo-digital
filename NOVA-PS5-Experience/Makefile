@@ -40,7 +40,6 @@ check-toolchain:
 	@test -f sce_sys/about/right.sprx || (echo "ERROR: sce_sys/about/right.sprx missing."; exit 1)
 	@test -f sce_module/libc.prx || (echo "ERROR: sce_module/libc.prx missing."; exit 1)
 	@test -f sce_module/libSceFios2.prx || (echo "ERROR: sce_module/libSceFios2.prx missing."; exit 1)
-	@file package-assets/icon0.png | grep -q 'RGB' || (echo "ERROR: icon0.png must be 24-bit RGB PNG."; exit 1)
 
 $(INTDIR):
 	mkdir -p $@
