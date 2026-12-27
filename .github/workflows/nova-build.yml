@@ -28,11 +28,14 @@ jobs:
           cat src/v3-source/part-*.b64 | tr -d '\r\n' | base64 -d > src/main.c.gz
           gzip -t src/main.c.gz
           gzip -dc src/main.c.gz > src/main.c
-          # Repair two C escape sequences and cache FreeType metrics once per font size.\n          s = s.replace("ORBIS_SYSMODULE_FREETYPE_OL", "((enum OrbisSysModule)0x009A)")
+          # Repair C escape sequences and cache FreeType metrics once per font size.
           python3 - <<'PY'
           from pathlib import Path
           p = Path("src/main.c")
           s = p.read_text(encoding="utf-8")
+          s = s.replace("ORBIS_SYSMODULE_FREETYPE_OL", "((enum OrbisSysModule)0x009A)")
+          if "ORBIS_SYSMODULE_FREETYPE_OL" in s:
+              raise SystemExit("FreeType system module identifier was not replaced")
           s = s.replace(r"'\\n'", r"'\n'")
           s = s.replace(r"'\\t'", r"'\t'")
           if "static int nova_freetype_loaded = 0;\n#define NOVA_GLYPH_LIMIT" in s:
