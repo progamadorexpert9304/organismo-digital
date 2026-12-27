@@ -1,8 +1,8 @@
-name: Build NOVA PS4 PKG
+name: Build NOVA 4 PS4 PKG
 
 on:
   push:
-    branches: [nova-ps5-experience]
+    branches: [nova-ps5-experience, nova-ps5-inspired-system]
     paths:
       - 'NOVA-PS5-Experience/**'
       - '.github/workflows/nova-build.yml'
@@ -19,13 +19,13 @@ jobs:
       - name: Checkout NOVA
         uses: actions/checkout@v4
 
-      - name: Restore NOVA 3.0 C source
+      - name: Restore NOVA 4.0 C source
         working-directory: NOVA-PS5-Experience
         shell: bash
         run: |
           set -euo pipefail
-          test "$(find src/v3-source -maxdepth 1 -type f -name '*.b64' | wc -l)" -eq 9
-          cat src/v3-source/part-*.b64 | tr -d '\r\n' | base64 -d > src/main.c.gz
+          test "$(find src/v4-source -maxdepth 1 -type f -name '*.b64' | wc -l)" -eq 5
+          cat src/v4-source/part-*.b64 | tr -d '\r\n' | base64 -d > src/main.c.gz
           gzip -t src/main.c.gz
           gzip -dc src/main.c.gz > src/main.c
           # Repair C escape sequences and cache FreeType metrics once per font size.
@@ -33,6 +33,12 @@ jobs:
           from pathlib import Path
           p = Path("src/main.c")
           s = p.read_text(encoding="utf-8")
+          # Correct the v3 search-query declaration carried over into this v4 source.
+          s = s.replace("static int static char search_query[32]", "static char search_query[32]")
+          if "static int static char search_query[32]" in s:
+              raise SystemExit("Broken search_query declaration remains in source")
+          if "read_pkg_entry_data(pkg_path, 0x1000u" not in s or "read_pkg_entry_data(path, 0x1200u" not in s:
+              raise SystemExit("Clear PARAM.SFO/icon0 PKG reader missing")
           marker = "#include <proto-include.h>"
           enum_fix = marker + "\nenum OrbisSysModule { NOVA_SYSMODULE_FREETYPE_OL = 0x009A };"
           if marker not in s:
@@ -69,11 +75,11 @@ jobs:
           python3 - <<'PY'
           import binascii, math, struct, zlib
           width = height = 512
-          bg = (24, 26, 23)
-          cyan = (218, 119, 82)
-          ring1 = (83, 84, 71)
-          ring2 = (130, 72, 52)
-          gold = (220, 183, 112)
+          bg = (7, 11, 25)
+          cyan = (78, 151, 255)
+          ring1 = (62, 91, 147)
+          ring2 = (36, 78, 157)
+          gold = (255, 210, 129)
           pixels = bytearray(bg * (width * height))
           def put(x, y, color):
               if 0 <= x < width and 0 <= y < height:
@@ -205,7 +211,7 @@ jobs:
       - name: Upload PKG artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NOVA-PS5-Experience-PKG
+          name: NOVA-PS5-Inspired-System-PKG
           path: NOVA-PS5-Experience/*.pkg
           if-no-files-found: error
           retention-days: 14

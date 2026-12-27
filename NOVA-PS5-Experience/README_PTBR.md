@@ -1,56 +1,46 @@
-# NOVA — Home Console para PS4
+# NOVA — Home Experience 4.0 para PS4
 
-O **NOVA 3.0** é uma central homebrew independente para PS4, criada com OpenOrbis. Esta edição amplia a biblioteca, usa a arte que já está instalada no console, melhora a tipografia com rasterização antialias e adiciona transições e movimento nos cartões.
+O **NOVA 4.0** é um ambiente homebrew independente, inspirado na organização visual do PS5. Ele roda como aplicativo PKG no PS4; não substitui o sistema operacional nem o shell nativo. A interface usa elementos originais NOVA, não arquivos de sistema ou recursos proprietários da Sony.
 
-## O que mudou nesta versão
+## O foco desta versão
 
-- **Biblioteca ampliada:** busca até 512 títulos em diretórios de jogos, apps de usuário, metadados de aplicativos, partições de sistema e pontos de montagem USB/EXT conhecidos.
-- **Leitura de PARAM.SFO:** identifica título, Title ID e categoria sem depender de uma lista fixa de prefixos como CUSA.
-- **Categorias:** filtro para todos, jogos e aplicativos. Componentes de sistema/serviços que não são apps normais são catalogados, mas não são enviados cegamente para a chamada de inicialização.
-- **Capas reais locais:** tenta carregar o `icon0.png` instalado em appmeta ou no diretório do aplicativo e cria uma miniatura em memória. Não baixa arte pela internet.
-- **Tipografia Inter:** fonte incorporada ao PKG e desenhada com FreeType em escala real, suavização e suporte a acentos latinos. A fonte bitmap antiga só é usada como fallback caso o módulo de fontes não esteja disponível.
-- **Animações:** transição lateral entre páginas, movimento sutil de fundo e elevação dos cartões selecionados. Podem ser desativadas em Ajustes.
-- **Diagnóstico da biblioteca:** em Ajustes, consulte quantas raízes abriram, quantas pastas foram vistas, quantos SFOs foram aceitos e se o limite da lista foi alcançado.
-- **Perfil local, PIN, favoritos e assistente offline** continuam disponíveis.
+- **Hub inicial NOVA:** painel com jogo em destaque, perfil local, relógio, armazenamento da partição `/user`, contagem da biblioteca e estado da varredura.
+- **Biblioteca com leitura de PKG:** além de `param.sfo` solto e metadados em appmeta, lê a entrada `PARAM.SFO` (ID `0x1000`) na tabela clara dos `app.pkg` instalados. Isso ajuda especialmente instalações em armazenamento estendido sem `appmeta/param.sfo`.
+- **Capas dentro do PKG:** quando não existe `icon0.png` numa pasta acessível, tenta ler a entrada clara `icon0.png` (ID `0x1200`) do `app.pkg` e desenha uma miniatura local.
+- **Diagnóstico de descoberta:** mostra raízes acessíveis, pastas vistas, arquivos `app.pkg`, SFOs recuperados do PKG, pacotes sem SFO válido e limite da biblioteca.
+- **Central de Controle NOVA:** acesso rápido para atualizar biblioteca, alternar favoritos, movimento/animações, aparência, editar perfil local e bloquear a sessão.
+- **Perfis locais:** nome, PIN de conveniência, tema, movimento e favoritos ficam no armazenamento local do NOVA.
+- **Tipografia e movimento:** fonte Inter rasterizada com FreeType, antialias, cartões animados e transições entre telas.
 
-## Bibliotecas e recursos empacotados
+## O que a leitura de PKG faz — e não faz
 
-- OpenOrbis SDK, FreeType do sistema e fonte Inter Variable (SIL Open Font License).
-- `stb_image` para ler PNGs locais e gerar miniaturas.
-- Módulos runtime OpenOrbis necessários para o pacote.
+O NOVA lê somente entradas pequenas e não criptografadas da tabela CNT do `app.pkg`, como `PARAM.SFO` e `icon0.png`. Não descriptografa PFS, não extrai arquivos de jogos, não instala, não altera nem monta jogos. O executável continua pedindo ao sistema do PS4 para iniciar o Title ID.
+
+A descoberta depende de os diretórios e arquivos estarem montados e legíveis para o processo do homebrew. Se o GoldHEN não expuser a unidade, se o pacote estiver num caminho não coberto, ou se o firmware negar acesso, a biblioteca ainda pode não vê-lo. O diagnóstico agora ajuda a diferenciar uma raiz inacessível de um pacote que foi encontrado mas não continha SFO legível.
+
+## Recursos inspirados no PS5 que são locais ao NOVA
+
+- Home Hub com cartões e jogo em destaque.
+- Biblioteca, favoritos, detalhes de título e navegação com DualShock 4.
+- Central de Controle NOVA com ações rápidas.
+- Perfil local com nome e PIN opcional.
+- Preferências de aparência, animação e lista de jogos.
+
+**Não é login PSN.** O perfil/PIN são locais ao aplicativo; não peça nem armazene senha, e-mail, código de verificação ou credenciais da PlayStation Network. Um PKG independente não ganha acesso ao login oficial, Store, amigos, troféus, party chat, serviços online ou às telas privilegiadas do sistema. Essas partes continuam pertencendo ao firmware e aos serviços oficiais.
 
 ## Controles
 
 - Direcional: navegar.
 - L1/R1: mudar de seção.
-- X: confirmar, abrir detalhes e solicitar inicialização do título selecionado.
+- X: confirmar, abrir detalhes e solicitar inicialização do título.
 - O: voltar/fechar.
 - Quadrado: marcar/desmarcar favorito.
-- Triângulo: abrir a biblioteca ou alternar o filtro de favoritos.
-- L2 na biblioteca: abrir pesquisa por nome/Title ID.
+- Triângulo: abrir a biblioteca ou alternar favoritos.
+- L2 na biblioteca: pesquisar nome/Title ID.
 - L3 na biblioteca: alternar todos, jogos e aplicativos.
-- Options: menu rápido.
-- Na pesquisa/perfil: teclado na tela; L1 apaga texto e R1 conclui.
+- Options: abrir a Central de Controle.
 
-## Sobre a descoberta de jogos e aplicativos
-
-O NOVA lê metadados em `/user/app`, `/system_ex/app`, `/user/appmeta`, `/system_ex/appmeta`, `/system_data/priv/appmeta` e pontos de montagem EXT/USB conhecidos. A lista é baseada no que o processo do homebrew consegue abrir no seu firmware. O GoldHEN, os mounts ativos e permissões do sistema influenciam o resultado; portanto, não é possível garantir visibilidade de toda pasta de sistema em qualquer instalação.
-
-Categorias como serviços em segundo plano e pseudo-apps podem aparecer como metadados, mas não são aplicativos interativos comuns e não são iniciados como jogos. A compatibilidade da chamada de inicialização continua variando entre títulos.
-
-## Perfil e assistente
-
-O perfil e o PIN são locais ao NOVA. Não são uma conta PSN. O assistente responde dúvidas comuns offline; não é IA conectada e não envia dados para um servidor. O PIN é uma trava de conveniência, não segurança criptográfica forte.
-
-## Limitações
-
-- O NOVA não substitui o shell original do PS4.
-- Capas só são exibidas quando há `icon0.png` legível na instalação.
-- Não instala, remove ou altera arquivos de jogos.
-- Não oferece login PSN, streaming, captura, reprodução de mídia ou chat com IA online.
-- Uma compilação aprovada não substitui os testes no PS4 Pro com firmware 13.02 e GoldHEN.
-
-## Build
+## Build e instalação
 
 Com Docker Desktop instalado, execute no PowerShell dentro da pasta do projeto:
 
@@ -58,13 +48,12 @@ Com Docker Desktop instalado, execute no PowerShell dentro da pasta do projeto:
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-O workflow **Build NOVA PS4 PKG** restaura a fonte, baixa a fonte Inter e o decodificador PNG em revisões fixadas, compila no toolchain OpenOrbis e executa `PkgTool.Core pkg_validate`.
+O workflow restaura a fonte versionada, busca a fonte Inter e o decodificador PNG em revisões fixadas, compila com OpenOrbis e executa `PkgTool.Core pkg_validate`.
 
 Arquivo gerado: `IV0000-NOVA00001_00-NOVAPS5EXP000001.pkg`.
 
-## Instalação
+Instale com GoldHEN carregado em Debug Settings > Game > Package Installer. Faça o teste sem alterar arquivos do sistema.
 
-Com GoldHEN carregado, use Debug Settings > Game > Package Installer. Não atualize o firmware para instalar o NOVA. Faça o primeiro teste sem alterar arquivos do sistema.
+## Importante
 
-
-Build source: the C implementation is kept in `src/v3-source/` and restored by the build workflow before compilation.
+A compilação e `pkg_validate` não substituem o teste no PS4 Pro com firmware 13.02 e GoldHEN. O NOVA usa serviços do sistema anfitrião para ler o controle, consultar usuário, desenhar a tela e solicitar o início dos aplicativos; por isso é independente como interface, mas não como sistema operacional.

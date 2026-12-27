@@ -1,6 +1,6 @@
-# NOVA - Home Console for PS4 (OpenOrbis)
-TITLE := NOVA - HOME CONSOLE 3.00
-VERSION := 3.00
+# NOVA - Home Console for PS4
+TITLE := NOVA - HOME EXPERIENCE 4.00
+VERSION := 4.00
 TITLE_ID := NOVA00001
 CONTENT_ID := IV0000-NOVA00001_00-NOVAPS5EXP000001
 LIBS := -lc -lkernel -lSceUserService -lSceVideoOut -lScePad -lSceSystemService -lSceSysmodule -lSceFreeType
