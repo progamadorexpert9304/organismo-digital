@@ -25,8 +25,9 @@ jobs:
 
       - name: Generate valid 24-bit RGB icon0.png
         working-directory: NOVA-PS5-Experience
-        shell: python
+        shell: bash
         run: |
+          python3 - <<'PY'
           import binascii, math, struct, zlib
 
           width = height = 512
@@ -91,6 +92,7 @@ jobs:
           with open("package-assets/icon0.png", "wb") as f:
               f.write(png)
           print(f"Wrote 24-bit RGB icon0.png: {len(png)} bytes")
+          PY
 
       - name: Verify icon0.png format
         working-directory: NOVA-PS5-Experience
