@@ -16,24 +16,61 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Checkout source
+      - name: Checkout NOVA
         uses: actions/checkout@v4
+
       - name: Restore compressed C source
         working-directory: NOVA-PS5-Experience
         run: gzip -dc src/main.c.gz > src/main.c
-      - name: Inspect OpenOrbis toolchain image
+
+      - name: Set up Go for OpenOrbis helper
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+
+      - name: Checkout create-fself
+        uses: actions/checkout@v4
+        with:
+          repository: OpenOrbis/create-fself
+          path: .ci/create-fself
+
+      - name: Build missing OpenOrbis helper tools
+        shell: bash
         run: |
-          docker pull openorbisofficial/toolchain:latest
-          docker run --rm --entrypoint /bin/sh openorbisofficial/toolchain:latest -lc '
-            echo "OO_PS4_TOOLCHAIN=$OO_PS4_TOOLCHAIN"
-            echo "PATH=$PATH"
-            find / -type f \( -name create-fself -o -name create-gp4 -o -name PkgTool.Core \) 2>/dev/null | head -60
-          '
+          set -euo pipefail
+          TOOL_BIN="$RUNNER_TEMP/nova-orbis-tools/bin/linux"
+          mkdir -p "$TOOL_BIN"
+          (
+            cd .ci/create-fself/cmd/create-fself
+            go build -o "$TOOL_BIN/create-fself" -modfile=go-linux.mod
+          )
+          curl -fL --retry 3             https://github.com/OpenOrbis/create-gp4/releases/latest/download/binaries.tar.gz             -o "$RUNNER_TEMP/create-gp4-binaries.tar.gz"
+          mkdir -p "$RUNNER_TEMP/create-gp4-extract"
+          tar -xzf "$RUNNER_TEMP/create-gp4-binaries.tar.gz" -C "$RUNNER_TEMP/create-gp4-extract"
+          GP4_BIN="$(find "$RUNNER_TEMP/create-gp4-extract" -type f -name create-gp4 -print -quit)"
+          test -n "$GP4_BIN"
+          cp "$GP4_BIN" "$TOOL_BIN/create-gp4"
+          chmod +x "$TOOL_BIN/create-fself" "$TOOL_BIN/create-gp4"
+          "$TOOL_BIN/create-fself" --help || true
+          "$TOOL_BIN/create-gp4" --help || true
+
       - name: Build PS4 PKG with OpenOrbis
         working-directory: NOVA-PS5-Experience
-        run: docker run --rm -w /workspace -v "$PWD:/workspace" openorbisofficial/toolchain:latest make pkg
+        run: |
+          docker pull openorbisofficial/toolchain:latest
+          docker run --rm -w /workspace             -v "$PWD:/workspace"             -v "$RUNNER_TEMP/nova-orbis-tools/bin/linux:/tmp/nova-orbis-tools:ro"             openorbisofficial/toolchain:latest /bin/sh -lc '
+              set -e
+              TOOLCHAIN="${OO_PS4_TOOLCHAIN:-/lib/OpenOrbisSDK}"
+              mkdir -p "$TOOLCHAIN/bin/linux"
+              cp /tmp/nova-orbis-tools/create-fself "$TOOLCHAIN/bin/linux/create-fself"
+              cp /tmp/nova-orbis-tools/create-gp4 "$TOOLCHAIN/bin/linux/create-gp4"
+              chmod +x "$TOOLCHAIN/bin/linux/create-fself" "$TOOLCHAIN/bin/linux/create-gp4"
+              make pkg
+            '
+
       - name: Verify generated package
         run: test -s NOVA-PS5-Experience/IV0000-NOVA00001_00-NOVAPS5EXP000001.pkg
+
       - name: Upload PKG artifact
         uses: actions/upload-artifact@v4
         with:
