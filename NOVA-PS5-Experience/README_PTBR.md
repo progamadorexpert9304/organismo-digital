@@ -9,7 +9,7 @@ O **NOVA 2.0** é uma central homebrew independente para PS4, criada com OpenOrb
 - **Inicialização de jogos:** solicita ao serviço do sistema PS4 que abra o título selecionado. A compatibilidade ainda depende do firmware, do título e do ambiente GoldHEN.
 - **Favoritos:** marcados com Quadrado e salvos no perfil local.
 - **Perfil local:** criação de nome de jogador e tela de entrada.
-- **PIN local opcional depois da configuração:** bloqueia a abertura do NOVA, com PIN de quatro dígitos.
+- **PIN local:** a configuração inicial cria um PIN de quatro dígitos para bloquear a abertura do NOVA. É possível desativá-lo em Ajustes.
 - **Preferências:** três temas, animações ligadas/desligadas e nome do perfil.
 - **Ajuda offline:** mini assistente com respostas para dúvidas frequentes de uso e solução de problemas.
 - **Menu rápido:** revarredura da biblioteca, filtro de favoritos, animações e bloqueio da sessão.

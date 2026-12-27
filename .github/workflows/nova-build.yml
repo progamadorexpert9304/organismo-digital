@@ -122,8 +122,15 @@ jobs:
           curl -fL --retry 3 https://github.com/OpenOrbis/create-gp4/releases/latest/download/binaries.tar.gz -o "$RUNNER_TEMP/create-gp4-binaries.tar.gz"
           mkdir -p "$RUNNER_TEMP/create-gp4-extract"
           tar -xzf "$RUNNER_TEMP/create-gp4-binaries.tar.gz" -C "$RUNNER_TEMP/create-gp4-extract"
-          GP4_BIN="$(find "$RUNNER_TEMP/create-gp4-extract" -type f -name create-gp4 -print -quit)"
+          GP4_BIN=""
+          while IFS= read -r candidate; do
+            if file "$candidate" | grep -q 'ELF 64-bit.*x86-64'; then
+              GP4_BIN="$candidate"
+              break
+            fi
+          done < <(find "$RUNNER_TEMP/create-gp4-extract" -type f -name create-gp4 | sort)
           test -n "$GP4_BIN"
+          file "$GP4_BIN"
           cp "$GP4_BIN" "$TOOL_BIN/create-gp4"
           chmod +x "$TOOL_BIN/create-fself" "$TOOL_BIN/create-gp4"
 
