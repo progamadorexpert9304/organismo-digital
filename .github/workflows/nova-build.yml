@@ -18,18 +18,39 @@ jobs:
     steps:
       - name: Checkout NOVA
         uses: actions/checkout@v4
-      - name: Restore compressed C source
+
+      - name: Restore C source
         working-directory: NOVA-PS5-Experience
         run: gzip -dc src/main.c.gz > src/main.c
+
+      - name: Convert icon0 to required 24-bit RGB PNG
+        working-directory: NOVA-PS5-Experience
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-pil
+          /usr/bin/python3 - <<'PY'
+          from PIL import Image
+          path = "package-assets/icon0.png"
+          image = Image.open(path).convert("RGB")
+          image.save(path, format="PNG", optimize=True)
+          check = Image.open(path)
+          assert check.mode == "RGB" and check.size == (512, 512), (check.mode, check.size)
+          print("Verified icon0:", check.mode, check.size)
+          PY
+          file package-assets/icon0.png
+          file package-assets/icon0.png | grep -q 'RGB'
+
       - name: Set up Go for OpenOrbis helper
         uses: actions/setup-go@v5
         with:
           go-version: '1.24.x'
+
       - name: Checkout create-fself
         uses: actions/checkout@v4
         with:
           repository: OpenOrbis/create-fself
           path: .ci/create-fself
+
       - name: Build missing OpenOrbis helper tools
         shell: bash
         run: |
@@ -44,13 +65,22 @@ jobs:
           test -n "$GP4_BIN"
           cp "$GP4_BIN" "$TOOL_BIN/create-gp4"
           chmod +x "$TOOL_BIN/create-fself" "$TOOL_BIN/create-gp4"
-      - name: Build PS4 PKG with OpenOrbis
+
+      - name: Build and validate PS4 PKG with OpenOrbis
         working-directory: NOVA-PS5-Experience
         run: |
           docker pull openorbisofficial/toolchain:latest
-          docker run --rm --user "$(id -u):$(id -g)" -w /workspace             -v "$PWD:/workspace"             -v "$RUNNER_TEMP/nova-orbis-tools/bin/linux:/tmp/nova-orbis-tools:ro"             openorbisofficial/toolchain:latest /bin/sh -lc             'make HELPER_BINDIR=/tmp/nova-orbis-tools pkg'
+          docker run --rm --user "$(id -u):$(id -g)" -w /workspace \
+            -v "$PWD:/workspace" \
+            -v "$RUNNER_TEMP/nova-orbis-tools/bin/linux:/tmp/nova-orbis-tools:ro" \
+            openorbisofficial/toolchain:latest /bin/sh -lc \
+            'make HELPER_BINDIR=/tmp/nova-orbis-tools pkg'
+
       - name: Verify generated package
-        run: test -s NOVA-PS5-Experience/IV0000-NOVA00001_00-NOVAPS5EXP000001.pkg
+        run: |
+          test -s NOVA-PS5-Experience/IV0000-NOVA00001_00-NOVAPS5EXP000001.pkg
+          file NOVA-PS5-Experience/IV0000-NOVA00001_00-NOVAPS5EXP000001.pkg
+
       - name: Upload PKG artifact
         uses: actions/upload-artifact@v4
         with:
