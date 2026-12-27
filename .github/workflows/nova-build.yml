@@ -34,12 +34,11 @@ jobs:
           p = Path("src/main.c")
           s = p.read_text(encoding="utf-8")
           marker = "#include <proto-include.h>"
-          enum_fix = marker + "\\nenum OrbisSysModule { NOVA_SYSMODULE_FREETYPE_OL = 0x009A };"
+          enum_fix = marker + "\nenum OrbisSysModule { NOVA_SYSMODULE_FREETYPE_OL = 0x009A };"
           if marker not in s:
               raise SystemExit("Could not locate sysmodule includes for compatibility enum")
           s = s.replace(marker, enum_fix, 1)
           s = s.replace("ORBIS_SYSMODULE_FREETYPE_OL", "NOVA_SYSMODULE_FREETYPE_OL")
-          s = s.replace("ORBIS_SYSMODULE_FREETYPE_OL", "((enum OrbisSysModule)0x009A)")
           if "ORBIS_SYSMODULE_FREETYPE_OL" in s:
               raise SystemExit("FreeType system module identifier was not replaced")
           s = s.replace(r"'\\n'", r"'\n'")
