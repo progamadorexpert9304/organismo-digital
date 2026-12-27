@@ -13,7 +13,7 @@ $partsDir = Join-Path $srcDir 'v4-source'
 $fontDir = Join-Path $project 'assets/fonts'
 New-Item -ItemType Directory -Force -Path $fontDir | Out-Null
 $parts = Get-ChildItem -Path $partsDir -Filter 'part-*.b64' | Sort-Object Name
-if ($parts.Count -ne 10) { throw "Fonte NOVA 4 incompleta: esperados 10 blocos, encontrados $($parts.Count)." }
+if ($parts.Count -ne 5) { throw "Fonte NOVA 4 incompleta: esperados 5 blocos, encontrados $($parts.Count)." }
 $encoded = (($parts | ForEach-Object { (Get-Content -Path $_.FullName -Raw).Trim() }) -join '')
 $gzipBytes = [Convert]::FromBase64String($encoded)
 [System.IO.File]::WriteAllBytes((Join-Path $srcDir 'main.c.gz'), $gzipBytes)
