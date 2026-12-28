@@ -1,59 +1,35 @@
-# NOVA — Home Experience 4.0 para PS4
+# NOVA 5.0 — PS5 Dashboard Experience
 
-O **NOVA 4.0** é um ambiente homebrew independente, inspirado na organização visual do PS5. Ele roda como aplicativo PKG no PS4; não substitui o sistema operacional nem o shell nativo. A interface usa elementos originais NOVA, não arquivos de sistema ou recursos proprietários da Sony.
+A NOVA é um ambiente de navegação independente para PS4 com GoldHEN. A versão 5.0 muda completamente a apresentação visual para se aproximar da tela inicial do PlayStation 5 mostrada no vídeo de referência: interface em tela cheia, faixa horizontal de jogos, destaque do item selecionado e um Centro de Controle inferior.
 
-## O foco desta versão
+## O que mudou na versão 5.0
 
-- **Hub inicial NOVA:** painel com jogo em destaque, perfil local, relógio, armazenamento da partição `/user`, contagem da biblioteca e estado da varredura.
-- **Biblioteca com leitura de PKG:** além de `param.sfo` solto e metadados em appmeta, lê a entrada `PARAM.SFO` (ID `0x1000`) na tabela clara dos `app.pkg` instalados. Isso ajuda especialmente instalações em armazenamento estendido sem `appmeta/param.sfo`.
-- **Capas dentro do PKG:** quando não existe `icon0.png` numa pasta acessível, tenta ler a entrada clara `icon0.png` (ID `0x1200`) do `app.pkg` e desenha uma miniatura local.
-- **Diagnóstico de descoberta:** mostra raízes acessíveis, pastas vistas, arquivos `app.pkg`, SFOs recuperados do PKG, pacotes sem SFO válido e limite da biblioteca.
-- **Central de Controle NOVA:** acesso rápido para atualizar biblioteca, alternar favoritos, movimento/animações, aparência, editar perfil local e bloquear a sessão.
-- **Perfis locais:** nome, PIN de conveniência, tema, movimento e favoritos ficam no armazenamento local do NOVA.
-- **Tipografia e movimento:** fonte Inter rasterizada com FreeType, antialias, cartões animados e transições entre telas.
+- Tela inicial sem barra lateral: fundo escuro em tela cheia e navegação horizontal.
+- Jogos recentes organizados em uma faixa de capas/ícones.
+- Destaque do jogo selecionado com título, ID e ação de iniciar.
+- Tile da Biblioteca no final da faixa para abrir todos os jogos e aplicativos.
+- Centro de Controle inferior acionado pelo botão OPTIONS, com atualização da biblioteca, favoritos, movimento, aparência, perfil local e configurações.
+- Abas JOGOS e BIBLIOTECA navegadas com L1/R1.
+- Biblioteca, pesquisa, favoritos, perfil local e PIN mantidos da versão anterior.
 
-## O que a leitura de PKG faz — e não faz
+## Biblioteca e leitura de PKG
 
-O NOVA lê somente entradas pequenas e não criptografadas da tabela CNT do `app.pkg`, como `PARAM.SFO` e `icon0.png`. Não descriptografa PFS, não extrai arquivos de jogos, não instala, não altera nem monta jogos. O executável continua pedindo ao sistema do PS4 para iniciar o Title ID.
+O scanner da versão 4.0 foi preservado. Ele procura metadados PARAM.SFO em pastas de aplicativos e na tabela clara de arquivos do `app.pkg`, sem descriptografar o conteúdo PFS do jogo. O perfil NOVA, favoritos e PIN continuam sendo dados locais.
 
-A descoberta depende de os diretórios e arquivos estarem montados e legíveis para o processo do homebrew. Se o GoldHEN não expuser a unidade, se o pacote estiver num caminho não coberto, ou se o firmware negar acesso, a biblioteca ainda pode não vê-lo. O diagnóstico agora ajuda a diferenciar uma raiz inacessível de um pacote que foi encontrado mas não continha SFO legível.
+## Limites importantes
 
-## Recursos inspirados no PS5 que são locais ao NOVA
+A NOVA é um aplicativo homebrew executado dentro do sistema do PS4. Ela não substitui o firmware, não é um sistema operacional PS5 e não recria serviços PSN, Store, amigos, troféus ou configurações privilegiadas. O perfil é local e não solicita credenciais PSN.
 
-- Home Hub com cartões e jogo em destaque.
-- Biblioteca, favoritos, detalhes de título e navegação com DualShock 4.
-- Central de Controle NOVA com ações rápidas.
-- Perfil local com nome e PIN opcional.
-- Preferências de aparência, animação e lista de jogos.
+## Instalação
 
-**Não é login PSN.** O perfil/PIN são locais ao aplicativo; não peça nem armazene senha, e-mail, código de verificação ou credenciais da PlayStation Network. Um PKG independente não ganha acesso ao login oficial, Store, amigos, troféus, party chat, serviços online ou às telas privilegiadas do sistema. Essas partes continuam pertencendo ao firmware e aos serviços oficiais.
+1. Instale o PKG NOVA 5.0 pelo GoldHEN/Package Installer.
+2. Abra NOVA.
+3. Use L1/R1 para alternar entre JOGOS e BIBLIOTECA.
+4. Use OPTIONS para abrir o Centro de Controle.
+5. Na Biblioteca, use L2 para pesquisar e TRIÂNGULO para alternar favoritos.
 
-## Controles
+O identificador do aplicativo continua sendo `NOVA00001`, para permitir atualização sobre a instalação anterior. Faça backup de dados importantes antes de instalar versões de teste.
 
-- Direcional: navegar.
-- L1/R1: mudar de seção.
-- X: confirmar, abrir detalhes e solicitar inicialização do título.
-- O: voltar/fechar.
-- Quadrado: marcar/desmarcar favorito.
-- Triângulo: abrir a biblioteca ou alternar favoritos.
-- L2 na biblioteca: pesquisar nome/Title ID.
-- L3 na biblioteca: alternar todos, jogos e aplicativos.
-- Options: abrir a Central de Controle.
+## Compilação no Windows
 
-## Build e instalação
-
-Com Docker Desktop instalado, execute no PowerShell dentro da pasta do projeto:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1
-```
-
-O workflow restaura a fonte versionada, busca a fonte Inter e o decodificador PNG em revisões fixadas, compila com OpenOrbis e executa `PkgTool.Core pkg_validate`.
-
-Arquivo gerado: `IV0000-NOVA00001_00-NOVAPS5EXP000001.pkg`.
-
-Instale com GoldHEN carregado em Debug Settings > Game > Package Installer. Faça o teste sem alterar arquivos do sistema.
-
-## Importante
-
-A compilação e `pkg_validate` não substituem o teste no PS4 Pro com firmware 13.02 e GoldHEN. O NOVA usa serviços do sistema anfitrião para ler o controle, consultar usuário, desenhar a tela e solicitar o início dos aplicativos; por isso é independente como interface, mas não como sistema operacional.
+Execute `build.ps1` na pasta do projeto com Docker Desktop e Python 3 instalados. O script restaura o código-fonte comprimido, aplica os ajustes de compatibilidade e o patch visual da NOVA 5.0, baixa as dependências verificadas e compila o PKG com OpenOrbis.
