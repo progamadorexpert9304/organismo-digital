@@ -44,7 +44,12 @@ p.write_text(s, encoding="utf-8")
 $patchPath = Join-Path $project 'patch-nova-source.py'
 Set-Content -Path $patchPath -Value $patchSource -Encoding UTF8
 Push-Location $project
-try { python $patchPath; if ($LASTEXITCODE -ne 0) { throw 'Patch do codigo-fonte falhou.' } }
+try {
+    python $patchPath
+    if ($LASTEXITCODE -ne 0) { throw 'Patch do codigo-fonte falhou.' }
+    python (Join-Path $project 'tools/ps5_dashboard_patch.py')
+    if ($LASTEXITCODE -ne 0) { throw 'Patch visual PS5 da NOVA falhou.' }
+}
 finally { Pop-Location; Remove-Item $patchPath -ErrorAction SilentlyContinue }
 
 if (-not (Test-Path (Join-Path $fontDir 'InterVariable.ttf'))) {
