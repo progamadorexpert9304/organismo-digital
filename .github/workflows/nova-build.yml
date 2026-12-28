@@ -1,4 +1,4 @@
-name: Build NOVA 4 PS4 PKG
+name: Build NOVA 5 PS5 Dashboard PKG
 
 on:
   push:
@@ -67,6 +67,10 @@ jobs:
               raise SystemExit("FreeType metric optimization patch did not apply")
           p.write_text(s, encoding="utf-8")
           PY
+
+      - name: Apply PS5-style home dashboard
+        working-directory: NOVA-PS5-Experience
+        run: python3 tools/ps5_dashboard_patch.py
 
       - name: Generate valid 24-bit RGB icon0.png
         working-directory: NOVA-PS5-Experience
@@ -211,7 +215,7 @@ jobs:
       - name: Upload PKG artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NOVA-PS5-Inspired-System-PKG
+          name: NOVA-PS5-Dashboard-v5
           path: NOVA-PS5-Experience/*.pkg
           if-no-files-found: error
           retention-days: 14
