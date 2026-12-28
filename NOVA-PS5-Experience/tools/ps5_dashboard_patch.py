@@ -109,9 +109,6 @@ static void background(int frame) {
 source = replace_function(source, "header", r'''
 static void header(int page) {
     char avatar[2] = { profile_name[0] ? (char)toupper((unsigned char)profile_name[0]) : 'N', '\0' };
-    char clock_line[48];
-    format_local_clock(clock_line, sizeof(clock_line));
-
     text("NOVA", 76, 48, 4, C_WHITE);
     text("HOME EXPERIENCE", 79, 94, 1, C_MUTED);
 
@@ -128,7 +125,6 @@ static void header(int page) {
         text("AJUDA", 730, 67, 1, C_CYAN);
     }
 
-    text(clock_line, 1290, 47, 1, C_MUTED);
     ring(1660, 72, 25, 3, C_BORDER);
     text(avatar, 1651, 58, 2, C_WHITE);
     text_limited(profile_name[0] ? profile_name : "JOGADOR",
